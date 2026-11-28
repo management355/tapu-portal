@@ -6,7 +6,7 @@ import { ACCEPT, MAX_FILE_BYTES } from "@/lib/media";
 import { clearDraft, readDraft } from "@/lib/draft";
 import { uploadFile } from "@/lib/upload-client";
 import { RotatableVideo } from "@/app/rotatable-video";
-import { readVideoHint } from "@/lib/video-rotation";
+import { normalizeVideo } from "@/lib/video-rotation";
 import { createMessage } from "./actions";
 
 function megabytes(bytes: number): string {
@@ -31,7 +31,7 @@ export function MessageForm() {
   const [file, setFile] = useState<File | null>(null);
   const [recorded, setRecorded] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
-  // In der Videodatei vermerkte Drehung; wird mit der Botschaft gespeichert.
+  // Drehung, um die die Seite das Video dreht; wird mit der Botschaft gespeichert.
   const [rotation, setRotation] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,9 +59,18 @@ export function MessageForm() {
     if (!fromCamera && cameraInput.current) cameraInput.current.value = "";
     setFile(next);
     setRotation(0);
-    if (next.type.startsWith("video/")) void readVideoHint(next).then((hint) => setRotation(hint?.rotation ?? 0));
     setRecorded(fromCamera);
-    replacePreview(fromCamera ? URL.createObjectURL(next) : null);
+    if (next.type.startsWith("video/")) {
+      // Dreh-Vermerk aus der Datei nehmen; die Seite dreht das Video danach selbst (siehe normalizeVideo).
+      replacePreview(null);
+      void normalizeVideo(next).then((video) => {
+        setFile((current) => (current === next ? video.file : current));
+        setRotation(video.rotation);
+        if (fromCamera) replacePreview(URL.createObjectURL(video.file));
+      });
+    } else {
+      replacePreview(fromCamera ? URL.createObjectURL(next) : null);
+    }
     if (next.size > MAX_FILE_BYTES) {
       setError(
         fromCamera

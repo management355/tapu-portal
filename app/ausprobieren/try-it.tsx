@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { ACCEPT, MAX_FILE_BYTES } from "@/lib/media";
 import { saveDraft } from "@/lib/draft";
 import { RotatableVideo } from "@/app/rotatable-video";
-import { readVideoHint, type VideoHint } from "@/lib/video-rotation";
+import { normalizeVideo } from "@/lib/video-rotation";
 
 type Texts = {
   local: string; textLabel: string; fileLabel: string; record: string; remove: string; rotate: string; play: string;
@@ -24,11 +24,9 @@ export function TryIt({ t }: { t: Texts }) {
   const cameraInput = useRef<HTMLInputElement>(null);
   const [body, setBody] = useState("");
   const [picked, setPicked] = useState<Picked | null>(null);
-  const [hint, setHint] = useState<VideoHint | null>(null);
+  const [rotation, setRotation] = useState(0);
 
-  function choose(file: File | null) {
-    setHint(null);
-    if (file?.type.startsWith("video/")) void readVideoHint(file).then(setHint);
+  function show(file: File | null) {
     setPicked((old) => {
       if (old) URL.revokeObjectURL(old.url);
       if (!file) return null;
@@ -36,6 +34,20 @@ export function TryIt({ t }: { t: Texts }) {
       if (!kind) return null;
       return { url: URL.createObjectURL(file), kind, tooBig: file.size > MAX_FILE_BYTES };
     });
+  }
+
+  function choose(file: File | null) {
+    setRotation(0);
+    if (file?.type.startsWith("video/")) {
+      // Wie beim Speichern im Portal: Dreh-Vermerk herausnehmen, die Seite dreht selbst.
+      show(null);
+      void normalizeVideo(file).then((video) => {
+        setRotation(video.rotation);
+        show(video.file);
+      });
+    } else {
+      show(file);
+    }
   }
 
   function clear() {
@@ -79,7 +91,7 @@ export function TryIt({ t }: { t: Texts }) {
             {empty && <p className="muted">{t.previewEmpty}</p>}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {picked?.kind === "image" && <img className="media" src={picked.url} alt="" />}
-            {picked?.kind === "video" && <RotatableVideo key={picked.url} src={picked.url} rotation={hint?.rotation ?? 0} rotateLabel={t.rotate} playLabel={t.play} />}
+            {picked?.kind === "video" && <RotatableVideo key={picked.url} src={picked.url} rotation={rotation} rotateLabel={t.rotate} playLabel={t.play} />}
             {picked?.kind === "audio" && <audio className="media" src={picked.url} controls preload="metadata" />}
             {body.trim() !== "" && <p className="message-body">{body}</p>}
           </div>

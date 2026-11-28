@@ -2,7 +2,7 @@ import { kindFromPath } from "@/lib/media";
 import { RotatableVideo } from "./rotatable-video";
 
 // Zeigt Bild, Audio oder Video aus dem Speicher an.
-// rotation: in der Videodatei vermerkte Drehung in Grad, damit sie auch dort stimmt, wo der Browser sie übergeht.
+// rotation: Grad, um die die Seite das Video dreht (der Dreh-Vermerk in der Datei ist beim Hochladen entfernt worden).
 export function MediaView({ path, url, label, rotation = 0 }: { path: string | null; url: string | null; label: string; rotation?: number }) {
   if (!path || !url) return null;
   const kind = kindFromPath(path);

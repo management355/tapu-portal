@@ -467,3 +467,9 @@ a.lp-tile.is-passing .lp-tile-more span { transform: translateX(6px); }
 @keyframes opening-hint { from { opacity: 0.35; transform: scale(0.98); } to { opacity: 1; transform: scale(1.03); } }
 @keyframes opening-reveal { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (max-width: 420px) { .opening-logo { font-size: 2.8rem; } .opening-wing { width: 72px; height: 44px; } }
+
+/* Eigene Bedienleiste für gedrehte Videos */
+.rot-bar { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.5rem; }
+.rot-bar button { flex: none; min-width: 2.75rem; height: 2.75rem; padding: 0 0.6rem; font-size: 0.95rem; }
+.rot-bar input[type="range"] { flex: 1 1 auto; min-width: 0; padding: 0; border: 0; accent-color: var(--accent); }
+.rot-time { flex: none; font-family: var(--mono); font-size: 0.75rem; white-space: nowrap; }
