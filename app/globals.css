@@ -473,3 +473,7 @@ a.lp-tile.is-passing .lp-tile-more span { transform: translateX(6px); }
 .rot-bar button { flex: none; min-width: 2.75rem; height: 2.75rem; padding: 0 0.6rem; font-size: 0.95rem; }
 .rot-bar input[type="range"] { flex: 1 1 auto; min-width: 0; padding: 0; border: 0; accent-color: var(--accent); }
 .rot-time { flex: none; font-family: var(--mono); font-size: 0.75rem; white-space: nowrap; }
+
+/* Meine Knöpfe: Botschaft direkt festlegen */
+.target-box { background: var(--surface-alt); }
+.target-note { margin: 0; font-weight: 700; }

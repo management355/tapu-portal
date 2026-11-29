@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
 import { normalizeShortId } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
+import { createMessage } from "./messages/actions";
 
 function back(params: Record<string, string>): never {
   const query = new URLSearchParams(params).toString();
@@ -22,6 +23,9 @@ export async function claimCode(formData: FormData) {
     const known = ["code_limit_reached", "code_not_claimable", "not_authenticated"];
     back({ error: known.find((k) => error.message.includes(k)) ?? "claim" });
   }
+  // Name gleich mit vergeben (nur für den Besitzer sichtbar). Klappt das nicht, bleibt der Knopf trotzdem übernommen.
+  const title = String(formData.get("title") ?? "").trim().slice(0, 120);
+  if (title) await supabase.from("codes").update({ title }).eq("short_id", shortId);
   revalidatePath("/portal");
   back({ notice: "claimed" });
 }
@@ -101,4 +105,35 @@ export async function updateCode(formData: FormData) {
   }
   revalidatePath("/portal");
   back({ notice: "saved" });
+}
+
+export type QuickResult = { ok: true } | { ok: false; error: string };
+
+// Botschaft eines Knopfes sofort wechseln (Auswahl in der Übersicht, ohne "Speichern").
+export async function setCodeTarget(input: { codeId: string; target: string }): Promise<QuickResult> {
+  const codeId = typeof input?.codeId === "string" ? input.codeId : "";
+  const target = typeof input?.target === "string" ? input.target : "";
+  let patch: { target_type: "message" | "archive" | null; message_id: string | null; archive_item_id: string | null } = {
+    target_type: null, message_id: null, archive_item_id: null,
+  };
+  if (target.startsWith("archive:")) patch = { ...patch, target_type: "archive", archive_item_id: target.slice(8) };
+  else if (target.startsWith("message:")) patch = { ...patch, target_type: "message", message_id: target.slice(8) };
+  else if (target !== "") return { ok: false, error: "Diese Auswahl gibt es nicht." };
+
+  const supabase = await createClient();
+  // Die Zugriffsregeln lassen nur eigene Knöpfe durch.
+  const { data, error } = await supabase.from("codes").update(patch).eq("id", codeId).select("id").maybeSingle();
+  if (error || !data) return { ok: false, error: "Die Botschaft konnte nicht gewechselt werden." };
+  revalidatePath("/portal");
+  return { ok: true };
+}
+
+// Frisch aufgenommenes Video als Botschaft speichern und gleich an den Knopf hängen.
+export async function recordForCode(input: { codeId: string; path: string; rotation: number }): Promise<QuickResult> {
+  const saved = await createMessage({ body: "", path: input?.path ?? null, rotation: input?.rotation });
+  if (!saved.ok) return saved;
+  if (!saved.id) return { ok: false, error: "Das Video ist gespeichert, konnte aber nicht zugeordnet werden. Wähle es bitte in der Liste aus." };
+  const linked = await setCodeTarget({ codeId: input.codeId, target: `message:${saved.id}` });
+  if (!linked.ok) return { ok: false, error: "Das Video ist gespeichert, konnte aber nicht zugeordnet werden. Wähle es bitte in der Liste aus." };
+  return { ok: true };
 }

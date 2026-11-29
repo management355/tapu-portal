@@ -223,10 +223,17 @@ export default async function ScanPage({
         <>
           <h1>{t.unclaimedH}</h1>
           <p className="muted">{t.unclaimedP}</p>
-          <div className="row">
-            <Link className="button" href={`/portal?claim=${shown.shortId}`}>{t.claim}</Link>
-            {home}
-          </div>
+          <form className="card stack" action="/portal" method="get">
+            <input type="hidden" name="claim" value={shown.shortId} />
+            <label>
+              {t.nameLabel}
+              <input name="name" maxLength={120} placeholder={t.namePlaceholder} />
+            </label>
+            <div className="row">
+              <button>{t.claim}</button>
+              {home}
+            </div>
+          </form>
         </>
       )}
       {shown.state === "unavailable" && (

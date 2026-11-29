@@ -6,7 +6,7 @@ import { isUserPath, kindFromPath, USER_BUCKET } from "@/lib/media";
 import { objectExists, removeObject } from "@/lib/media-server";
 import { createClient } from "@/lib/supabase/server";
 
-export type SaveResult = { ok: true } | { ok: false; error: string };
+export type SaveResult = { ok: true; id?: string } | { ok: false; error: string };
 
 const KIND_NAMES: Record<string, string> = { text: "Text", image: "Bild", audio: "Audio", video: "Video" };
 
@@ -40,20 +40,20 @@ export async function createMessage(input: { title?: string; body: string; path:
 
   const supabase = await createClient();
   const kind = path ? (kindFromPath(path) ?? "text") : "text";
-  const { error } = await supabase.from("messages").insert({
+  const { data: created, error } = await supabase.from("messages").insert({
     title: title || autoTitle(kind),
     kind,
     media_rotation: kind === "video" && [90, 180, 270].includes(Number(input?.rotation)) ? Number(input.rotation) : 0,
     body: body || null,
     media_path: path,
-  });
+  }).select("id").maybeSingle();
   if (error) {
     if (path) await removeObject(USER_BUCKET, path);
     return { ok: false, error: "Die Botschaft konnte nicht gespeichert werden." };
   }
   revalidatePath("/portal/messages");
   revalidatePath("/portal");
-  return { ok: true };
+  return { ok: true, id: created?.id };
 }
 
 export async function deleteMessage(formData: FormData) {

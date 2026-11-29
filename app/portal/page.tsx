@@ -10,6 +10,7 @@ import { isConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { claimCode, createCode, updateCode } from "./actions";
 import { PortalNav } from "./nav";
+import { TargetControls } from "./target-controls";
 
 type CodeRow = {
   id: string;
@@ -65,9 +66,10 @@ const NOTICES: Record<string, string> = {
 export default async function PortalPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; notice?: string; claim?: string }>;
+  searchParams: Promise<{ error?: string; notice?: string; claim?: string; name?: string }>;
 }) {
-  const { error, notice, claim } = await searchParams;
+  const { error, notice, claim, name } = await searchParams;
+  const claimName = typeof name === "string" ? name.trim().slice(0, 120) : "";
   const claimId = claim ? normalizeShortId(claim) : null;
 
   if (!isConfigured()) redirect("/");
@@ -77,7 +79,7 @@ export default async function PortalPage({
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    const next = claimId ? `/portal?claim=${claimId}` : "/portal";
+    const next = claimId ? `/portal?claim=${claimId}${claimName ? `&name=${encodeURIComponent(claimName)}` : ""}` : "/portal";
     redirect(`/login?next=${encodeURIComponent(next)}`);
   }
 
@@ -168,6 +170,10 @@ export default async function PortalPage({
           Nummer deines Knopfes
           <input name="short_id" defaultValue={claimId ?? ""} autoCapitalize="characters" autoCorrect="off" placeholder="z. B. A7K2M9" required />
         </label>
+        <label>
+          Name (nur für dich sichtbar)
+          <input name="title" defaultValue={claimName} maxLength={120} placeholder="z. B. Rucksack" autoFocus={!!claimId && !claimName} />
+        </label>
         <p className="muted small">
           Von Hand eintragen musst du sie nur, wenn das Antippen nicht klappt. Die 6 Zeichen stehen auf
           dem Knopf und am Ende der Adresse, die er öffnet. Groß- oder Kleinschreibung ist egal.
@@ -237,7 +243,7 @@ export default async function PortalPage({
                   <div className="knopf-empty">
                     {code.title && <div className="knopf-title">{code.title}</div>}
                     <div className="knopf-void">Gähnende Leere</div>
-                    <p className="muted small">Wähle unten eine Botschaft aus.</p>
+                    <p className="muted small">Nimm unten ein Video auf oder wähle eine gespeicherte Botschaft.</p>
                   </div>
                 )}
               </div>
@@ -246,30 +252,17 @@ export default async function PortalPage({
               Name
               <input name="title" defaultValue={code.title ?? ""} maxLength={120} />
             </label>
-            <label>
-              Botschaft, die beim Antippen oder Scannen erscheint
-              <select name="target" defaultValue={current}>
-                <option value="">Noch keine Botschaft</option>
-                {archiveRows.length > 0 && (
-                  <optgroup label="Aus dem Archiv">
-                    {archiveRows.map((item) => (
-                      <option key={item.id} value={`archive:${item.id}`}>
-                        {item.category ? `${item.category}: ` : ""}{item.title}{item.is_premium ? " (Premium)" : ""}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-                {messageRows.length > 0 && (
-                  <optgroup label="Meine Botschaften">
-                    {messageRows.map((message) => (
-                      <option key={message.id} value={`message:${message.id}`}>
-                        {messageLabel(message)}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-              </select>
-            </label>
+            <TargetControls
+              key={current}
+              codeId={code.id}
+              current={current}
+              canUpload={plan?.uploads_allowed ?? false}
+              archive={archiveRows.map((item) => ({
+                value: `archive:${item.id}`,
+                label: `${item.category ? `${item.category}: ` : ""}${item.title}${item.is_premium ? " (Premium)" : ""}`,
+              }))}
+              messages={messageRows.map((message) => ({ value: `message:${message.id}`, label: messageLabel(message) }))}
+            />
             <label>
               Was beim Öffnen vor der Botschaft läuft
               <select name="opening" defaultValue={code.opening}>
