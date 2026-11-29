@@ -168,7 +168,7 @@ export default async function PortalPage({
       <form className="card stack" action={claimCode}>
         <label>
           Nummer deines Knopfes
-          <input name="short_id" defaultValue={claimId ?? ""} autoCapitalize="characters" autoCorrect="off" placeholder="z. B. A7K2M9" required />
+          <input name="short_id" defaultValue={claimId ? claimId.toUpperCase() : ""} autoCapitalize="characters" autoCorrect="off" spellCheck={false} placeholder="z. B. A7K2M9" style={{ textTransform: "uppercase" }} required />
         </label>
         <label>
           Name (nur für dich sichtbar)

@@ -7,8 +7,9 @@ import { MediaView } from "@/app/media-view";
 import { ARCHIVE_BUCKET, USER_BUCKET } from "@/lib/media";
 import { signedUrl } from "@/lib/media-server";
 import { LANGS, BACK_LABEL, SCAN_STRINGS, getLang } from "@/lib/i18n";
-import { normalizeShortId } from "@/lib/site";
+import { formatShortId, normalizeShortId } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import { reportContent, unlockCode } from "./actions";
 import { Opening } from "./opening";
 
@@ -21,7 +22,8 @@ export const metadata: Metadata = {
 };
 
 type Shown =
-  | { state: "unavailable" | "config" | "empty" }
+  | { state: "unavailable" | "config" }
+  | { state: "empty"; shortId: string; ownerId: string; title: string | null }
   | { state: "unclaimed"; shortId: string }
   | { state: "locked"; shortId: string; blocked: boolean }
   | {
@@ -52,7 +54,7 @@ async function load(rawId: string, countScan: boolean): Promise<Shown> {
 
   const { data: code } = await admin
     .from("codes")
-    .select("id, owner_id, is_active, target_type, message_id, archive_item_id, pin_required, pin_hash, pin_locked_until, opening")
+    .select("id, owner_id, title, is_active, target_type, message_id, archive_item_id, pin_required, pin_hash, pin_locked_until, opening")
     .eq("short_id", shortId)
     .maybeSingle();
   if (!code || !code.is_active) return { state: "unavailable" };
@@ -117,7 +119,7 @@ async function load(rawId: string, countScan: boolean): Promise<Shown> {
       };
     }
   }
-  return { state: "empty" };
+  return { state: "empty", shortId, ownerId: code.owner_id, title: code.title };
 }
 
 export default async function ScanPage({
@@ -134,6 +136,14 @@ export default async function ScanPage({
   const t = SCAN_STRINGS[lang];
   const back = encodeURIComponent(`/q/${normalizeShortId(shortId) ?? ""}?sprache=1`);
   const home = <Link className="button secondary" href="/">{t.home}</Link>;
+
+  // Leerer Knopf: Dem Besitzer zeigen wir, welcher seiner Knöpfe das ist. Der Name bleibt für alle
+  // anderen unsichtbar, wie im Portal zugesagt.
+  let ownEmpty = false;
+  if (shown.state === "empty") {
+    const { data } = await (await createClient()).auth.getUser();
+    ownEmpty = data.user?.id === shown.ownerId;
+  }
 
   return (
     <main>
@@ -214,9 +224,19 @@ export default async function ScanPage({
       )}
       {shown.state === "empty" && (
         <>
+          {ownEmpty && (
+            <div className="scan-own">
+              <span className="scan-own-tag">{t.yourButton}</span>
+              <strong>{shown.title || formatShortId(shown.shortId)}</strong>
+              {shown.title && <span className="scan-own-code">{formatShortId(shown.shortId)}</span>}
+            </div>
+          )}
           <h1>{t.emptyH}</h1>
           <p className="muted">{t.emptyP}</p>
-          <p className="scan-home">{home}</p>
+          <div className="row scan-home">
+            {ownEmpty && <Link className="button" href="/portal">{t.addMessage}</Link>}
+            {home}
+          </div>
         </>
       )}
       {shown.state === "unclaimed" && (

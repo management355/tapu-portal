@@ -39,7 +39,7 @@ export const SOUND_ON: Record<Lang, string> = {
 
 export const SCAN_STRINGS: Record<Lang, {
   home: string; file: string; reported: string; report: string; reportQuestion: string; reportSend: string;
-  emptyH: string; emptyP: string; unclaimedH: string; unclaimedP: string; claim: string; nameLabel: string; namePlaceholder: string;
+  emptyH: string; emptyP: string; unclaimedH: string; unclaimedP: string; claim: string; nameLabel: string; namePlaceholder: string; yourButton: string; addMessage: string;
   missingH: string; missingP: string; language: string;
   lockedH: string; lockedP: string; pinLabel: string; open: string; wrong: string; tooMany: string;
   openHint: string; skip: string;
@@ -49,7 +49,7 @@ export const SCAN_STRINGS: Record<Lang, {
     report: "Inhalt melden", reportQuestion: "Was stimmt mit diesem Inhalt nicht? (optional)", reportSend: "Meldung abschicken",
     emptyH: "Hier ist noch nichts hinterlegt", emptyP: "Der Besitzer dieses Knopfes hat noch keine Botschaft ausgewählt.",
     unclaimedH: "Dieser Knopf wartet auf dich", unclaimedP: "Übernimm ihn in dein Konto und hinterlege deine erste Botschaft.",
-    claim: "Knopf übernehmen", nameLabel: "Name für deinen Knopf (nur für dich sichtbar)", namePlaceholder: "z. B. Rucksack", missingH: "Nichts gefunden", missingP: "Diese Adresse gehört zu keinem aktiven Knopf.",
+    claim: "Knopf übernehmen", nameLabel: "Name für deinen Knopf (nur für dich sichtbar)", namePlaceholder: "z. B. Rucksack", yourButton: "Dein Knopf", addMessage: "Botschaft hinterlegen", missingH: "Nichts gefunden", missingP: "Diese Adresse gehört zu keinem aktiven Knopf.",
     language: "Sprache",
     lockedH: "Dieser Knopf ist geheim", lockedP: "Gib den Zahlencode ein, um die Botschaft zu sehen.",
     pinLabel: "Zahlencode", open: "Öffnen", wrong: "Der Zahlencode stimmt nicht. Bitte versuche es noch einmal.",
@@ -61,7 +61,7 @@ export const SCAN_STRINGS: Record<Lang, {
     report: "Report this content", reportQuestion: "What is wrong with this content? (optional)", reportSend: "Send report",
     emptyH: "Nothing has been left here yet", emptyP: "The owner of this button has not chosen a message yet.",
     unclaimedH: "This button is waiting for you", unclaimedP: "Add it to your account and leave your first message.",
-    claim: "Claim this button", nameLabel: "Name for your button (only you see it)", namePlaceholder: "e.g. Backpack", missingH: "Nothing found", missingP: "This address does not belong to an active button.",
+    claim: "Claim this button", nameLabel: "Name for your button (only you see it)", namePlaceholder: "e.g. Backpack", yourButton: "Your button", addMessage: "Add a message", missingH: "Nothing found", missingP: "This address does not belong to an active button.",
     language: "Language",
     lockedH: "This button is secret", lockedP: "Enter the code to see the message.",
     pinLabel: "Code", open: "Open", wrong: "That code is not correct. Please try again.",
@@ -73,7 +73,7 @@ export const SCAN_STRINGS: Record<Lang, {
     report: "Пожаловаться на содержимое", reportQuestion: "Что не так с этим содержимым? (необязательно)", reportSend: "Отправить жалобу",
     emptyH: "Здесь пока ничего нет", emptyP: "Владелец этой кнопки ещё не выбрал послание.",
     unclaimedH: "Эта кнопка ждёт тебя", unclaimedP: "Добавь её в свой аккаунт и оставь первое послание.",
-    claim: "Забрать кнопку", nameLabel: "Название кнопки (видишь только ты)", namePlaceholder: "напр. Рюкзак", missingH: "Ничего не найдено", missingP: "Этот адрес не принадлежит активной кнопке.",
+    claim: "Забрать кнопку", nameLabel: "Название кнопки (видишь только ты)", namePlaceholder: "напр. Рюкзак", yourButton: "Твоя кнопка", addMessage: "Добавить послание", missingH: "Ничего не найдено", missingP: "Этот адрес не принадлежит активной кнопке.",
     language: "Язык",
     lockedH: "Эта кнопка секретная", lockedP: "Введи цифровой код, чтобы увидеть послание.",
     pinLabel: "Цифровой код", open: "Открыть", wrong: "Код неверный. Попробуй ещё раз.",
